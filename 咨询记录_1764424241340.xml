@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ConsultRecords>
+  <Record>
+    <ID>1</ID>
+    <Student>
+      <Name>张三</Name>
+      <StudentNo></StudentNo>
+    </Student>
+    <Consultant>
+      <Name>张老师</Name>
+      <Type>企业咨询师</Type>
+      <Organization></Organization>
+    </Consultant>
+    <Room>
+      <RoomNo>R001</RoomNo>
+      <Campus></Campus>
+    </Room>
+    <StartTime>2024-03-15 14:30</StartTime>
+    <EndTime>2024-03-15 16:30</EndTime>
+    <Problem>是人类吗</Problem>
+    <Conclusion>是</Conclusion>
+  </Record>
+</ConsultRecords>

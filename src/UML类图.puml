@@ -1,0 +1,227 @@
+@startuml EmploymentConsultationSystem
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+title 就业咨询预约系统 - UML类图
+
+' ==================== 实体类 ====================
+abstract class Consultant <<抽象类>> {
+    -id: int
+    -idCard: String
+    -name: String
+    -phone: String
+    -profile: String
+    +getId(): int
+    +getIdCard(): String
+    +getName(): String
+    +getPhone(): String
+    +getProfile(): String
+    +setId(int): void
+    +setIdCard(String): void
+    +setName(String): void
+    +setPhone(String): void
+    +setProfile(String): void
+    +{abstract} getType(): String
+    +{abstract} getOrganization(): String
+}
+
+class OwnConsultant extends Consultant {
+    -university: String
+    +getUniversity(): String
+    +setUniversity(String): void
+    +getType(): String
+    +getOrganization(): String
+}
+
+class CompanyConsultant extends Consultant {
+    -company: String
+    +getCompany(): String
+    +setCompany(String): void
+    +getType(): String
+    +getOrganization(): String
+}
+
+class Student {
+    -id: int
+    -studentNo: String
+    -name: String
+    -gender: String
+    -college: String
+    -phone: String
+    -birthday: String
+    +getId(): int
+    +getStudentNo(): String
+    +getName(): String
+    +getGender(): String
+    +getCollege(): String
+    +getPhone(): String
+    +getBirthday(): String
+    +setId(int): void
+    +setStudentNo(String): void
+    +setName(String): void
+    +setGender(String): void
+    +setCollege(String): void
+    +setPhone(String): void
+    +setBirthday(String): void
+    +validate(): void
+}
+
+class Room {
+    -id: int
+    -roomNo: String
+    -campus: String
+    -building: String
+    -roomNumber: String
+    +getId(): int
+    +getRoomNo(): String
+    +getCampus(): String
+    +getBuilding(): String
+    +getRoomNumber(): String
+    +setId(int): void
+    +setRoomNo(String): void
+    +setCampus(String): void
+    +setBuilding(String): void
+    +setRoomNumber(String): void
+    +validate(): void
+}
+
+class ConsultRecord {
+    -id: int
+    -student: Student
+    -consultant: Consultant
+    -room: Room
+    -startTime: Date
+    -endTime: Date
+    -problem: String
+    -conclusion: String
+    +getId(): int
+    +getStudent(): Student
+    +getConsultant(): Consultant
+    +getRoom(): Room
+    +getStartTime(): Date
+    +getEndTime(): Date
+    +getProblem(): String
+    +getConclusion(): String
+    +setId(int): void
+    +setStudent(Student): void
+    +setConsultant(Consultant): void
+    +setRoom(Room): void
+    +setStartTime(Date): void
+    +setEndTime(Date): void
+    +setProblem(String): void
+    +setConclusion(String): void
+}
+
+
+
+' ==================== 服务类 ====================
+class DataManager <<单例>> {
+    -instance: DataManager
+    -consultants: List<Consultant>
+    -rooms: List<Room>
+    -students: List<Student>
+    -records: List<ConsultRecord>
+    +getInstance(): DataManager
+    +loadInitialData(): void
+    +getAllConsultants(): List<Consultant>
+    +findConsultantByName(String): Consultant
+    +getAllRooms(): List<Room>
+    +findRoomById(int): Room
+    +getAllStudents(): List<Student>
+    +addStudent(Student): void
+    +findStudentByName(String): Student
+    +getAllRecords(): List<ConsultRecord>
+    +createRecord(Student, Consultant, Room, Date): String
+    +completeRecord(String, Date, String, String): void
+    +findRecordById(int): ConsultRecord
+    +exportRecords(String, String): void
+}
+
+' ==================== 工具类 ====================
+class FileUtil <<工具类>> {
+    +{static} readCsvFile(String): List<String[]>
+    +{static} writeTextFile(String, String): void
+    +{static} appendTextFile(String, String): void
+    +{static} appendCsvFile(String, String): void
+}
+
+class InfoCsvParser <<工具类>> {
+    -dateFormat: SimpleDateFormat
+    -birthdayFormat: SimpleDateFormat
+    +parseInfoCsv(String): ParseResult
+    -parseOwnConsultant(String[]): OwnConsultant
+    -parseCompanyConsultant(String[]): CompanyConsultant
+    -parseStudent(String[]): Student
+    -parseConsultRecord(String[]): ConsultRecord
+    
+
+}
+
+class IdGenerator <<单例>> {
+    -instance: IdGenerator
+    -currentConsultantId: int
+    -currentStudentId: int
+    -currentRoomId: int
+    -currentRecordId: int
+    +getInstance(): IdGenerator
+    +nextConsultantId(): int
+    +nextStudentId(): int
+    +nextRoomId(): int
+    +nextRecordId(): int
+    +restoreIds(int, int, int, int): void
+    +getIdStatus(): String
+}
+
+class JsonUtil <<工具类>> {
+    +{static} toJson(Object): String
+    +{static} consultantToJson(Consultant): String
+    +{static} studentToJson(Student): String
+    +{static} roomToJson(Room): String
+    +{static} recordToJson(ConsultRecord): String
+    +{static} recordsToJson(List<ConsultRecord>): String
+}
+
+class XmlUtil <<工具类>> {
+    +{static} recordsToXml(List<ConsultRecord>): String
+}
+
+' ==================== 异常类 ====================
+class InvalidInputException {
+    +InvalidInputException(String): void
+}
+
+
+
+' ==================== 关系定义 ====================
+DataManager "1" *-- "0..*" Consultant : 管理
+DataManager "1" *-- "0..*" Room : 管理
+DataManager "1" *-- "0..*" Student : 管理
+DataManager "1" *-- "0..*" ConsultRecord : 管理
+
+ConsultRecord --> "1" Student : 涉及
+ConsultRecord --> "1" Consultant : 涉及
+ConsultRecord --> "1" Room : 使用
+
+
+
+FileUtil ..> DataManager : 依赖
+InfoCsvParser ..> FileUtil : 依赖
+InfoCsvParser ..> DataManager : 解析结果提供
+IdGenerator ..> Consultant : 生成ID
+IdGenerator ..> Student : 生成ID
+IdGenerator ..> Room : 生成ID
+IdGenerator ..> ConsultRecord : 生成ID
+JsonUtil ..> Consultant : 序列化
+JsonUtil ..> Student : 序列化
+JsonUtil ..> Room : 序列化
+JsonUtil ..> ConsultRecord : 序列化
+XmlUtil ..> ConsultRecord : 序列化
+
+Student --> InvalidInputException : 可能抛出
+Room --> InvalidInputException : 可能抛出
+
+
+
+@enduml
